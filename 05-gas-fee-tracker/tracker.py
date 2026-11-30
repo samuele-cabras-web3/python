@@ -1,25 +1,26 @@
 import os
-import json
-import requests
 import time
+import requests
 from dotenv import load_dotenv
+
+MAX_GAS_THRESHOLD = 1.0
 
 # Load enviroment variables from .env file
 load_dotenv()
 
-# Retrieve Etherscan API key securely from environment variables
 def get_api_key() -> str:
-    api_key: str | None = os.getenv ("GasTracker")
-    if api_key is None:
+    """Retrieve Etherscan API key securely from environment variables."""
+    api_key: str = os.getenv ("GasTracker", "").strip()
+    if not api_key:
         raise ValueError("Missing GasTracker .env file")
     return api_key
 
-# Convert proposed gas price string to float for threshold comparison
-def format_ProposeGasPrice (ProposeGasPrice: str) -> float:
-        return float(ProposeGasPrice)
+def format_propose_gas_price(propose_gas_price: str) -> float:
+    """Convert proposed gas price string to float for threshold comparison."""
+    return float(propose_gas_price)
 
 # Configure Etherscan Gas Oracle API endpoint, query parametres, and headers
-url = "https://api.etherscan.io/v2/api"
+URL = "https://api.etherscan.io/v2/api"
 params = {
     "chainid": "1",
     "module": "gastracker",
@@ -29,43 +30,50 @@ params = {
 
 headers = {"User-Agent": "GasTracker/1.0"}
 
-try:
-    # Start continuous polling loop to  monitor Ethereum gas prices
-    while True:
-        print("Fetching latest blockchain data...")
-        
+def main():
+    """tart the continuos Ethereum gas fee polling loop."""
 
-        try:
-            # Fetch gas price data with timeout and HTTP status validation
-            response = requests.get(url, params=params, headers=headers, timeout=10)
-            response.raise_for_status()
-            data = json.loads(response.text)
+    try:
+        # Start continuous polling loop to  monitor Ethereum gas prices
+        while True:
+            print("Fetching latest blockchain data...")
 
-            # Parse JSON response and display Safe, Proposed, and Fast gas prices
-            result = data["result"]
-            SafeGasPrice = result["SafeGasPrice"]
-            ProposeGasPrice = result["ProposeGasPrice"]
-            FastGasPrice = result["FastGasPrice"]
-            print(f"Safe Gas Price: {SafeGasPrice} Gwei")
-            print(f"Propose Gas Price: {ProposeGasPrice} Gwei")
-            print(f"Fast Gas Price: {FastGasPrice} Gwei")
+            try:
+                # Fetch gas price data with timeout and HTTP status validation
+                response = requests.get(URL, params=params, headers=headers, timeout=10)
+                response.raise_for_status()
+                data = response.json()
 
-            # Alert user when proposed gas price drops below the target threshold
-            gas_price_num = format_ProposeGasPrice(ProposeGasPrice)
-            max_gas_threshold = 1.0
-            if gas_price_num < max_gas_threshold:
-                print("Low gas fee detected! Ready to transact.")
+                # Validate Etherscan API response status bfore reading gas prices
+                if data.get("status") != "1" or not isinstance(data.get("result"), dict):
+                    raise ValueError(f"Etherscan API error: {data.get('result', 'Unknown error')}")
+                # Parse JSON response and display Safe, Proposed, and Fast gas prices
+                result = data["result"]
+                safe_gas_price = result["SafeGasPrice"]
+                propose_gas_price= result["ProposeGasPrice"]
+                fast_gas_price = result["FastGasPrice"]
+                print(f"Safe Gas Price: {safe_gas_price} Gwei")
+                print(f"Propose Gas Price: {propose_gas_price} Gwei")
+                print(f"Fast Gas Price: {fast_gas_price} Gwei")
 
-        # Handle network or HTTP errors without crashing the polling loop
-        except requests.exceptions.RequestException as e:
-            print(f"Connection or HTTP error: {e}")
+                # Alert user when proposed gas price drops below the target threshold
+                gas_price_num = format_propose_gas_price(propose_gas_price)
 
-        print("-" * 40)
-        # Wait 15 seconds before the next API request to respect rate limits
-        time.sleep(15)
+                if gas_price_num < MAX_GAS_THRESHOLD:
+                    print("Low gas fee detected! Ready to transact.")
 
-# Gracefully exit the loop when interrupted by the user (Ctrl+C)
-except KeyboardInterrupt:
-    print("\nPolling stopped safely by user.")
+            # Handle network, HTTP or API errors without crashing the polling loop
+            except (requests.exceptions.RequestException, KeyError, ValueError) as e:
+                print(f"Error fetching or parsing gas data: {e}")
 
+            print("-" * 40)
+            # Wait 15 seconds before the next API request to respect rate limits
+            time.sleep(15)
 
+    # Gracefully exit the loop when interrupted by the user (Ctrl+C)
+    except KeyboardInterrupt:
+        print("\nPolling stopped safely by user.")
+
+# Run the tracker only when executed directly as the main script
+if __name__ == "__main__":
+    main()
