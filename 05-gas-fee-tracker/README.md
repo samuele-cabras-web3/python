@@ -21,24 +21,32 @@ A terminal-based Ethereum gas fee tracker that monitors real-time network transa
 
 ## How to Run It
 
-1. Make sure you have Python installed on your computer.
-2. Download the `tracker.py` and `requirements.txt` files into the same folder.
-3. Create a `.env` file in the same folder and add your Etherscan API key:
-
-```env
-GasTracker=your_etherscan_api_key_here
-```
-
-4. Open your terminal in that folder and install the required dependencies:
-
+1. Get a free API key from [Etherscan](https://etherscan.io).
+2. Clone the repository and navigate to the project folder:
 ```bash
-python -m pip install -r requirements.txt
+git clone https://github.com/samuele-cabras-web3/python.git
+cd 05-gas-fee-tracker
 ```
-
-5. Run the tracker with the following command:
-
+3. Install the required libraries:
+```bash
+pip install -r requirements.txt
+```
+4. Create a `.env` file in the project folder and add your API key:
+```env
+GasTracker=your_api_key_here
+```
+5. Run the script (press `Ctrl + C` at any time to stop):
 ```bash
 python tracker.py
 ```
 
-*Note: `pip` is included with standard Python installations. If `pip` is missing on your system, you can enable it by running `python -m ensurepip --upgrade` in your terminal.*
+## Example Output
+
+```text
+Fetching latest blockchain data...
+Safe Gas Price: 0.42 Gwei
+Proposed Gas Price: 0.45 Gwei
+Fast Gas Price: 0.58 Gwei
+Low gas fee detected! Ready to transact.
+----------------------------------------
+```
