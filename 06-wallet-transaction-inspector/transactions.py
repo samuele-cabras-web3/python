@@ -10,15 +10,19 @@ def print_transactions(transactions: list, wallet_address: str):
         timestamp_str = tx.get("timeStamp", "0")
         is_error = tx.get("isError", "0")
 
+        # Convert from wei to ETH (1 ETH = 10^18 wei)
         eth_amount = int(wei_str) / 10**18
+        # Convert Unix timestamp (seconds since Jan 1, 1970) into a readable UTC date
         dt_object = datetime.fromtimestamp(int(timestamp_str), tz=timezone.utc)
         readable_date = dt_object.strftime("%Y-%m-%d %H:%M:%S")
+        # On Etherscan, isError == "1" means failed; anything else means success
         status = "Failed" if is_error == "1" else "Success"
         short_sender = f"{sender[:6]}...{sender[-4:]}" if len(
             sender) > 10 else sender
-        short_receiver = f"{receiver[:6]}...{receiver[-4:]}" if len(
-            receiver) > 10 else receiver
+        short_receiver = f"{receiver[:6]}...{receiver[-4:]}" if len(receiver) > 10 else receiver
+        # Compare address in lowercase so casing differences never break OUT/IN checks
         direction = "OUT" if sender.lower() == wallet_address.lower() else "IN"
+
 
         print("-" * 40)
         print(f"UTC Date: {readable_date} [{direction}]")
