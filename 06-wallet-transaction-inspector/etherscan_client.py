@@ -1,27 +1,41 @@
 import requests
-from config import HEADERS, URL, get_api_key
 
-def fetch_transactions(wallet_address: str):
+from config import (
+    API_URL,
+    CHAIN_ID,
+    DEFAULT_PAGE,
+    DEFAULT_PER_PAGE,
+    DEFAULT_SORT,
+    HEADERS,
+    READ_TIMEOUT,
+    get_api_key,
+)
+
+
+def fetch_transactions(wallet_address: str) -> dict | None:
     """Fetch recent transactions for a given Etherscan wallet address."""
-    # Query parameters defining which Etherscan transactions to fetch (newest first)
     params = {
-        "chainid": 1,
+        "chainid": CHAIN_ID,
         "module": "account",
         "action": "txlist",
         "address": wallet_address,
-        "page": 1,
-        "offset": 5,
-        "sort": "desc",
-        "apikey": get_api_key()
+        "page": DEFAULT_PAGE,
+        "offset": DEFAULT_PER_PAGE,
+        "sort": DEFAULT_SORT,
+        "apikey": get_api_key(),
     }
 
     try:
-        response = requests.get(URL, headers=HEADERS, params=params, timeout=10)
+        response = requests.get(
+            API_URL,
+            headers=HEADERS,
+            params=params,
+            timeout=READ_TIMEOUT,
+)
         response.raise_for_status()
         response_data = response.json()
         return response_data
-
-    # Catch network and data/parsing errors without catching user Ctrl+C interrupts
-    except (requests.exceptions.RequestException, KeyError, ValueError) as e:
+    except (requests.exceptions.RequestException, ValueError) as e:
         print(f"Error fetching transactions: {e}")
-        return
+        return None
+ 
