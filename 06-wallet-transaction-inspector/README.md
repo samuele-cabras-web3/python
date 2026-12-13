@@ -34,7 +34,7 @@ A modular Python script that fetches and displays recent Ethereum wallet transac
 ### 1. Clone the repository
 
 ```bash
-git clone [https://github.com/samuele-cabras-web3/python.git](https://github.com/samuele-cabras-web3/python.git)
+git clone https://github.com/samuele-cabras-web3/python.git
 cd python/06-wallet-transaction-inspector
 ```
 
@@ -74,6 +74,9 @@ copy .env.example .env
 ```bash
 cp .env.example .env
 ```
+
+```env
+ETHERSCAN_API_KEY=your_api_key_here
 
 ### 4. Run the script
 
