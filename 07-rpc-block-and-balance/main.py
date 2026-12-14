@@ -57,6 +57,7 @@ def main() -> None:
     # Convert the balance from wei (hexadecimal) to ETH using Decimal for exact precision
     balance_ether = Decimal(int(balance_hex, 16)) / Decimal(10**18)
 
+    print("-" * 40)
     print(f"Current block number: {block_number}")
     print(f"Address: {ADDRESS}")
     print(f"Balance: {balance_ether:.6f} ETH")
